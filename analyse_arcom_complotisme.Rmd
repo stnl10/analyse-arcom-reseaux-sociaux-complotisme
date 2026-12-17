@@ -129,28 +129,23 @@ table(data$Complotisme)
 table(data$AGE, data$RS_usage)
 ```
 
-# Présentation des données
+# Introduction
 
-Nous allons travailler sur les résultats d'une étude de l'[Arcom](https://www.arcom.fr/) sur le rapport des Français à l'information, dont les informations et les bases de données se trouvent sur le site [data.gouv](https://www.data.gouv.fr/datasets/les-francais-et-linformation-2024/). L'enquête a été réalisée auprès de 3 346 personnes de 15 ans et plus.
-
-Nous utilisons les variables suivantes :
-
-- la fréquence à laquelle la personne s'informe sur les réseaux sociaux (`NEWS1_R_7`), que nous avons séparée en deux groupes : tous les jours, ou moins souvent ;
-- la confiance dans les informations qui viennent des journalistes (`INF3_R_1`), de « pas du tout confiance » à « tout à fait confiance » ;
-- la tranche d'âge (`RS2C_RECODE_AG_R`), regroupée en quatre classes ;
-- les réponses à huit affirmations (`COMPLOT2_R_1` à `COMPLOT2_R_8`) que la personne juge exactes ou non. Six d'entre elles sont des thèses complotistes, par exemple sur le 11 septembre ou les premiers pas sur la Lune. Comme dans le rapport de l'Arcom, nous comptons combien de ces six thèses chaque personne juge exactes.
-
-La question sur la confiance n'a été posée qu'aux personnes intéressées par l'information politique et celle sur les réseaux sociaux qu'aux internautes. Nous gardons donc les `r nrow(data)` personnes qui ont répondu aux deux.
-
-# Problématique
-
-On entend souvent que les réseaux sociaux éloignent les gens des médias traditionnels et les rendent plus sensibles aux fausses informations. Nous nous demandons donc :
+On entend souvent que les réseaux sociaux éloignent les gens des médias traditionnels et les rendent plus sensibles aux fausses informations. Qu'en est-il vraiment ? Pour le savoir, nous nous sommes appuyés sur l'enquête « Les Français et l'information », réalisée pour l'[Arcom](https://www.arcom.fr/) auprès de 3 346 personnes de 15 ans et plus, et dont les données sont publiques sur [data.gouv](https://www.data.gouv.fr/datasets/les-francais-et-linformation-2024/).
 
 **S'informer tous les jours sur les réseaux sociaux est-il lié à une moindre confiance dans les journalistes et à une plus forte adhésion aux thèses complotistes, et cela reste-t-il vrai à âge égal ?**
 
-Il faut tenir compte de l'âge car les jeunes utilisent beaucoup plus les réseaux sociaux. Une différence entre utilisateurs et non-utilisateurs pourrait donc venir seulement de l'âge.
+L'âge compte beaucoup ici : les jeunes utilisent bien plus les réseaux sociaux que leurs aînés. Une différence entre utilisateurs et non-utilisateurs pourrait donc venir seulement de l'âge.
 
-# Réseaux sociaux et âge
+## Ce que nous avons mesuré
+
+Chaque personne interrogée a indiqué à quelle fréquence elle s'informe sur les réseaux sociaux : nous séparons celles qui le font tous les jours de celles qui le font moins souvent ou jamais. Elle a aussi dit quelle confiance elle accorde aux informations venant des journalistes, de « pas du tout » à « tout à fait ».
+
+Enfin, on lui a soumis huit affirmations en lui demandant si elle les juge exactes. Six d'entre elles sont des thèses complotistes, par exemple sur les attentats du 11 septembre ou les premiers pas sur la Lune. Comme l'Arcom dans son rapport, nous comptons combien de ces six thèses chacun juge exactes.
+
+La question sur la confiance n'a été posée qu'aux personnes intéressées par l'actualité politique, et celle sur les réseaux sociaux qu'aux internautes. Notre analyse porte donc sur les `r nrow(data)` personnes qui ont répondu aux deux, réparties en quatre tranches d'âge.
+
+# Les réseaux sociaux, une affaire d'âge
 
 ```{r}
 tab_age <- data |>
@@ -180,9 +175,9 @@ data |>
   theme(legend.position = "bottom")
 ```
 
-Environ 7 personnes sur 10 de moins de 45 ans s'informent tous les jours sur les réseaux sociaux, contre `r tab_age[[3]][4]`% des 60 ans et plus. Le test du khi-deux confirme que l'usage des réseaux sociaux dépend de l'âge (p-value inférieure à 0,001). Il faut faire attention aux 15-24 ans qui ne sont que `r tab_age$Effectif[1]` dans l'échantillon.
+Environ 7 personnes sur 10 de moins de 45 ans s'informent tous les jours sur les réseaux sociaux, contre `r tab_age[[3]][4]`% des 60 ans et plus. Cet écart entre générations est très net (test du khi-deux, p < 0,001). Il faut faire attention aux 15-24 ans qui ne sont que `r tab_age$Effectif[1]` dans l'échantillon.
 
-# Réseaux sociaux et confiance dans les journalistes
+# Moins de confiance dans les journalistes ?
 
 ```{r}
 tab_confiance <- data |>
@@ -203,7 +198,7 @@ tab_confiance |>
 p_confiance <- p_chi2(data$RS_usage, data$INF3_R_1)
 ```
 
-Sur l'ensemble des personnes, le test du khi-deux donne une p-value de `r round(p_confiance, 3)`, donc on rejette l'indépendance au seuil de 5 %. Mais l'écart ne va pas dans un seul sens : ceux qui s'informent tous les jours sur les réseaux sociaux sont un peu plus nombreux à avoir « plutôt pas confiance » (`r tab_confiance[[3]][2]`% contre `r tab_confiance[[3]][1]`%) mais aussi à avoir « tout à fait confiance » (`r tab_confiance[[5]][2]`% contre `r tab_confiance[[5]][1]`%).
+À première vue, la confiance dans les journalistes n'est pas la même selon que l'on s'informe ou non tous les jours sur les réseaux sociaux (test du khi-deux, p = `r round(p_confiance, 3)`). Mais l'écart ne va pas dans un seul sens : ceux qui s'informent tous les jours sur les réseaux sociaux sont un peu plus nombreux à avoir « plutôt pas confiance » (`r tab_confiance[[3]][2]`% contre `r tab_confiance[[3]][1]`%) mais aussi à avoir « tout à fait confiance » (`r tab_confiance[[5]][2]`% contre `r tab_confiance[[5]][1]`%).
 
 Cela peut venir de l'âge. Les utilisateurs quotidiens sont plus jeunes et les jeunes font plus confiance aux journalistes : `r part(data$INF3_R_1[data$AGE == "15-24 ans"], "Tout à fait confiance")`% des 15-24 ans ont tout à fait confiance, contre `r part(data$INF3_R_1[data$AGE == "60 ans et plus"], "Tout à fait confiance")`% des 60 ans et plus. Nous comparons donc les deux groupes dans chaque tranche d'âge.
 
@@ -225,7 +220,7 @@ data |>
 
 À partir de 25 ans, les barres des deux groupes se ressemblent beaucoup. Chez les 15-24 ans, ceux qui s'informent tous les jours sur les réseaux sociaux ont même plutôt plus confiance que les autres.
 
-# Réseaux sociaux et thèses complotistes
+# Plus de réseaux sociaux, plus de complotisme ?
 
 ```{r}
 tab_complot <- data |>
@@ -242,7 +237,7 @@ tab_complot |>
   group_tt(j = list("Pourcentage" = 2:4))
 ```
 
-Ceux qui s'informent tous les jours sur les réseaux sociaux croient plus souvent aux thèses complotistes : `r tab_complot[[4]][2]`% en jugent au moins quatre exactes, contre `r tab_complot[[4]][1]`% pour les autres. Ils sont aussi moins nombreux à n'en croire aucune (`r tab_complot[[2]][2]`% contre `r tab_complot[[2]][1]`%). Le test du khi-deux donne une p-value inférieure à 0,001.
+Ceux qui s'informent tous les jours sur les réseaux sociaux croient plus souvent aux thèses complotistes : `r tab_complot[[4]][2]`% en jugent au moins quatre exactes, contre `r tab_complot[[4]][1]`% pour les autres. Ils sont aussi moins nombreux à n'en croire aucune (`r tab_complot[[2]][2]`% contre `r tab_complot[[2]][1]`%). L'écart est très net (test du khi-deux, p < 0,001).
 
 ```{r, fig.width = 9, fig.height = 6, fig.align = "center"}
 data |>
@@ -262,14 +257,9 @@ data |>
 
 Ici, l'écart se voit dans toutes les tranches d'âge : la partie « Aucune » est toujours plus petite chez ceux qui s'informent tous les jours sur les réseaux sociaux.
 
-# Tests par tranche d'âge
+# Ces écarts tiennent-ils à âge égal ?
 
-Pour tenir compte de l'âge, nous faisons les tests du khi-deux d'indépendance dans chaque tranche d'âge séparément :
-
-- H0 : l'usage des réseaux sociaux et la variable étudiée sont indépendants ;
-- H1 : ils sont liés.
-
-On rejette H0 si la p-value est inférieure à 0,05. Nous avons vérifié que les effectifs théoriques sont bien tous supérieurs à 5.
+Pour le vérifier, nous avons comparé les deux groupes à l'intérieur de chaque tranche d'âge, avec un test du khi-deux d'indépendance au seuil de 5 % (les effectifs sont suffisants pour que le test soit valable). Une p-value inférieure à 0,05 indique que l'écart observé a peu de chances d'être dû au hasard.
 
 ```{r}
 tab_tests <- data |>
@@ -299,9 +289,9 @@ Pour la confiance dans les journalistes, on ne peut pas conclure à un lien à p
 
 Pour les thèses complotistes, toutes les p-values sont inférieures à 0,05 : le lien existe dans chaque tranche d'âge.
 
-# Conclusion
+# Ce qu'il faut retenir
 
-Pour répondre à notre problématique, il faut séparer les deux parties de la question.
+La réponse à notre question est en deux temps.
 
 S'informer tous les jours sur les réseaux sociaux n'est pas lié à une moindre confiance dans les journalistes quand on compare des personnes du même âge. Le lien que l'on voit sur l'ensemble des personnes vient surtout du fait que les utilisateurs des réseaux sociaux sont plus jeunes, et que les jeunes font plus confiance aux journalistes que leurs aînés. Chez les 15-24 ans, ceux qui s'informent tous les jours sur les réseaux sociaux font même plutôt plus confiance aux journalistes.
 
